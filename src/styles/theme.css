@@ -981,57 +981,58 @@ html.glass-mode .app-root {
 .panel-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
-/* Кнопки в духе traffic lights macOS */
-.traffic {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+/* Кнопки окна: три одинаковые кнопки без фона, с тонкими глифами.
+   Цвет появляется только под курсором, у «Закрыть» он красный. */
+.win-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
   flex-shrink: 0;
-  position: relative;
-  box-shadow:
-    inset 0 0.5px 0.5px rgba(255, 255, 255, 0.35),
-    0 0.5px 1px rgba(0, 0, 0, 0.35);
-  transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
-}
-
-.traffic:hover {
-  filter: brightness(1.1);
-  transform: scale(1.08);
-}
-
-.traffic--excel {
-  width: auto;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
   display: grid;
   place-items: center;
-  box-shadow:
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.12),
-    0 0 0 0.5px rgba(255, 255, 255, 0.06);
-}
-
-.traffic--excel:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.14);
-  filter: none;
-  transform: none;
 }
 
-.traffic--min {
-  background: #ffd60a;
+.win-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 
-.traffic--close {
-  background: #ff453a;
+.win-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.win-btn:hover svg {
+  opacity: 1;
+}
+
+.win-btn--close:hover {
+  background: var(--danger);
+}
+
+.win-btn:focus-visible {
+  outline: 1px solid rgba(10, 132, 255, 0.6);
+  outline-offset: 1px;
+}
+
+/* На стекле глифы ярче: под ними чужой фон */
+.island--glass .win-btn svg {
+  opacity: 0.82;
+}
+
+.island--glass .win-btn:hover svg {
+  opacity: 1;
 }
 
 .icon-btn {
@@ -1304,6 +1305,11 @@ html.glass-mode .app-root {
   gap: 6px;
   margin-top: 4px;
   flex-wrap: wrap;
+}
+
+/* Таймер — вложенный .task-meta: без своего отступа, иначе он ниже чипов */
+.task-meta .task-meta {
+  margin-top: 0;
 }
 
 .task-cat {
@@ -2412,16 +2418,11 @@ html.glass-mode .app-root {
 
 /* ---------- Прозрачное стекло clear (Glass-HQ clear) ----------
    Фон и преломление рисует IslandBackdrop.exe, здесь — фигуры и текст.
-   Раскрытая панель в clear матовая, как меню в Glass-HQ. */
+   Раскрытая панель в clear — дымчатое стекло, см. блок ниже. */
 
 .island--material-clear .live-shape {
   background: transparent;
   color: #fff;
-}
-
-.island--material-clear.island--expanded {
-  background: transparent !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
 /* На прозрачном стекле белый текст держит лёгкая тень */
@@ -2501,8 +2502,7 @@ html.glass-mode .app-root {
 
 .task-cat,
 .notes-save,
-.pomodoro-actions .primary,
-.traffic--excel {
+.pomodoro-actions .primary {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 58%);
   box-shadow: var(--lg-rim), 0 1px 4px rgba(0, 0, 0, 0.25);
   transition: var(--lg-release), filter 0.15s ease;
@@ -2525,7 +2525,7 @@ html.glass-mode .app-root {
 .settings-row button,
 .pomodoro-actions button,
 .add-switch,
-.traffic {
+.win-btn {
   transition: var(--lg-release), color 0.18s ease, background-color 0.18s ease, filter 0.15s ease;
 }
 
@@ -2536,7 +2536,7 @@ html.glass-mode .app-root {
 .settings-row button:active,
 .pomodoro-actions button:active,
 .add-switch:active,
-.traffic:active {
+.win-btn:active {
   transform: scale(0.92);
   transition: var(--lg-press);
 }
@@ -2549,62 +2549,225 @@ html.glass-mode .app-root {
   .settings-row button,
   .pomodoro-actions button,
   .add-switch,
-  .traffic {
+  .win-btn {
     transition: none;
   }
 }
 
-/* ---------- Прозрачная панель clear ----------
-   Стекло без блюра: текст держат тёмные стеклянные плашки.
-   Все плашки одного уровня одинаково прозрачны (--lg-plate);
-   то, что лежит внутри плашки, своего тёмного фона не добавляет. */
+/* ---------- Раскрытая стеклянная панель: один оттенок ----------
+   Общее для матовой (artic) и прозрачной (clear) тем: рейка, шапка и список
+   лежат на одном слое. Отдельных тёмных плашек нет, элементы только
+   высветляют слой белым (--glass-raise, --glass-raise-strong), без
+   градиентов и цветных заливок.
+   Разница одна: у clear нет блюра, поэтому её панель дополнительно затемнена
+   ровным слоем --clear-smoke поверх тинта подложки, а текст держит тень. */
 
 :root {
-  --lg-plate: rgba(14, 14, 18, 0.36);
-  --lg-plate-active: rgba(10, 70, 140, 0.4);
+  --clear-smoke: rgba(10, 10, 12, 0.46);
+  --glass-raise: rgba(255, 255, 255, 0.08);
+  --glass-raise-strong: rgba(255, 255, 255, 0.15);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --glass-accent: rgba(130, 185, 255, 0.6);
 }
 
-.island--material-clear.island--expanded .panel-rail {
-  background: var(--lg-plate) !important;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.08);
+/* Затемнение проявляется и уходит плавно вместе с раскрытием */
+.island--material-clear {
+  transition:
+    border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.34s cubic-bezier(0.34, 1.4, 0.64, 1),
+    background-color 0.26s ease;
 }
 
-.island--material-clear.island--expanded .task-item,
-.island--material-clear.island--expanded .map-stat,
-.island--material-clear.island--expanded .map-calendar,
-.island--material-clear.island--expanded .notes-input,
-.island--material-clear.island--expanded .clipboard-item,
-.island--material-clear.island--expanded .quick-item,
-.island--material-clear.island--expanded .pomodoro,
-.island--material-clear.island--expanded .translator-out {
-  background: var(--lg-sheen), var(--lg-plate);
-  box-shadow: var(--lg-rim), 0 2px 8px rgba(0, 0, 0, 0.18);
+.island--material-clear.island--expanded {
+  background: var(--clear-smoke) !important;
+}
+
+/* Рейка — тот же слой, отделена одной линией */
+.island--glass.island--expanded .panel-rail {
+  background: transparent !important;
+  border-right-color: var(--glass-line);
+}
+
+.island--glass.island--expanded .rail-lens {
+  background: var(--glass-raise-strong);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+
+/* Фраза в шапке вторична: чуть тише заголовков задач */
+.island--glass.island--expanded .motivation {
+  color: rgba(255, 255, 255, 0.76) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.76) !important;
+}
+
+/* Тень под текстом нужна только без блюра */
+.island--material-clear.island--expanded .motivation,
+.island--material-clear.island--expanded .panel-content {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Список задач: строки без собственного фона, как в чёрной теме */
+.island--glass.island--expanded .task-scroll {
+  background: transparent;
+  gap: 2px;
+  padding: 0 2px 16px 0;
+}
+
+.island--glass.island--expanded .task-item {
+  background: transparent;
+  box-shadow: none;
   border-color: transparent;
 }
 
-.island--material-clear.island--expanded .task-item--active {
-  background: var(--lg-sheen), var(--lg-plate-active);
+.island--glass.island--expanded .task-item:not(.task-item--active):hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
-/* Внутри плашки — только светлая подсветка, без второго слоя затемнения */
-.island--material-clear.island--expanded .map-day {
-  background: rgba(255, 255, 255, 0.06);
+/* Активная задача: тот же слой на ступень светлее и тонкий акцентный контур */
+.island--glass.island--expanded .task-item--active {
+  background: var(--glass-raise);
+  border-color: var(--glass-accent);
+  box-shadow: none;
 }
 
-.island--material-clear.island--expanded .map-day--out {
+.island--glass.island--expanded .task-check {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.island--glass.island--expanded .task-check--on {
+  border-color: var(--ok);
+}
+
+.island--glass.island--expanded .subtask-row {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.island--glass.island--expanded .subtasks {
+  border-left-color: var(--glass-line);
+}
+
+/* Все кнопки и чипы — одна плоская поверхность, без блика и чёрных заливок */
+.island--glass.island--expanded .tiny-btn,
+.island--glass.island--expanded .task-cat,
+.island--glass.island--expanded .task-weight,
+.island--glass.island--expanded .settings-row button,
+.island--glass.island--expanded .pomodoro-actions button:not(.primary) {
+  background: var(--glass-raise);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+
+.island--glass.island--expanded .tiny-btn:hover,
+.island--glass.island--expanded .task-cat:hover,
+.island--glass.island--expanded .task-weight:hover,
+.island--glass.island--expanded .settings-row button:hover,
+.island--glass.island--expanded .pomodoro-actions button:not(.primary):hover {
+  background: var(--glass-raise-strong);
+}
+
+/* Строка под заголовком задачи: у всех элементов одна высота */
+.island--glass.island--expanded .task-meta .tiny-btn,
+.island--glass.island--expanded .task-meta .task-cat,
+.island--glass.island--expanded .task-meta .task-weight {
+  height: 20px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.island--glass.island--expanded .task-meta .task-cat {
+  gap: 5px;
+}
+
+/* Точки сложности жёлтые, как в чёрной теме: общий белый цвет кнопок
+   на стекле их не перекрашивает */
+.island--glass .task-weight {
+  color: #ffd60a !important;
+  -webkit-text-fill-color: #ffd60a !important;
+}
+
+.island--glass .task-weight-empty {
+  color: rgba(255, 255, 255, 0.38) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.38) !important;
+}
+
+/* Категорию показывает цветная точка, а не заливка всего чипа */
+.island--glass.island--expanded .task-cat::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #141416;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.island--glass.island--expanded .task-cat--personal::before {
+  background: #ff9f0a;
+  box-shadow: none;
+}
+
+.island--glass.island--expanded .task-cat--thesis::before {
+  background: #30b85c;
+  box-shadow: none;
+}
+
+/* Время — показание, а не кнопка: без подложки */
+.island--glass.island--expanded .timer-chip {
   background: transparent;
+  padding: 0 2px;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
 }
 
-.island--material-clear.island--expanded .task-scroll {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* «+» и «×» у задачи тихие, пока курсор не на строке */
+.island--glass.island--expanded .task-side .icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  opacity: 0.38 !important;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.island--material-clear.island--expanded .motivation,
-.island--material-clear.island--expanded .panel-content {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+.island--glass.island--expanded .task-item:hover .task-side .icon-btn,
+.island--glass.island--expanded .task-item--active .task-side .icon-btn {
+  opacity: 0.8 !important;
 }
+
+.island--glass.island--expanded .task-side .icon-btn:hover {
+  opacity: 1 !important;
+  background: var(--glass-raise-strong);
+}
+
+/* Удаление подзадачи: маленький значок вместо отдельной круглой кнопки */
+.island--glass.island--expanded .subtask-row .tiny-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.45 !important;
+}
+
+.island--glass.island--expanded .subtask-row .tiny-btn:hover {
+  opacity: 1 !important;
+  background: var(--glass-raise-strong);
+}
+
+/* Низ списка без тёмной полосы: остаётся только ручка */
+.island--glass.island--expanded .tasks-edge-hit {
+  background: none;
+}
+
+/* Подтверждение удаления скриншотов остаётся красным */
+.island--glass.island--expanded .tiny-btn.shots-delete-confirm,
+.island--glass.island--expanded .tiny-btn.shots-delete-confirm:hover {
+  background: var(--danger);
+  box-shadow: none;
+}
+
+/* Остальные вкладки (карта, заметки, буфер, ссылки, перевод) берут базовые
+   светлые заливки: на ровном дымчатом слое им не нужны свои тёмные плашки. */
 
 /* ---------- Отпочковывание круга таймера (extended) ----------
    Фигуры стоят по замеренной ширине окна (left/width из IslandShell).

@@ -1539,7 +1539,7 @@ export function IslandShell(props: IslandShellProps) {
                 <div className="panel-actions" data-no-drag>
                   <button
                     type="button"
-                    className="traffic traffic--excel"
+                    className="win-btn"
                     aria-label="Открыть Задачник"
                     title="Задачник Excel"
                     onPointerDown={(e) => e.stopPropagation()}
@@ -1552,22 +1552,36 @@ export function IslandShell(props: IslandShellProps) {
                       }
                     }}
                   >
-                    <span>XL</span>
+                    {/* Таблица: задачник в Excel */}
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <rect x="2.5" y="3" width="11" height="10" rx="2" />
+                      <path d="M2.5 7h11M6.5 7v6" />
+                    </svg>
                   </button>
                   <button
                     type="button"
-                    className="traffic traffic--min"
+                    className="win-btn"
                     aria-label="Свернуть"
+                    title="Свернуть"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={collapseIsland}
-                  />
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 8h8" />
+                    </svg>
+                  </button>
                   <button
                     type="button"
-                    className="traffic traffic--close"
+                    className="win-btn win-btn--close"
                     aria-label="Закрыть"
+                    title="Закрыть"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={handleQuit}
-                  />
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                  </button>
                 </div>
               </header>
 
