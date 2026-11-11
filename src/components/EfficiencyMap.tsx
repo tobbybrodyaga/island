@@ -107,18 +107,22 @@ function buildMonthGrid(
 
 /**
  * Гекс-поле: клетки от центра к краям, pointy-top.
- * Пустые скрываем (showEmpty=false), чтобы не было сетки границ.
+ * Пустые клетки как отдельные элементы скрываем (showEmpty=false).
+ * Само поле показывает showGrid: контуры всех клеток одним SVG-слоем
+ * под закрашенными, так что внутри пятен линий сетки нет.
  */
 function HexField({
   cells,
   radius,
   className,
   showEmpty = true,
+  showGrid = false,
 }: {
   cells: HexPaintCell[];
   radius: number;
   className?: string;
   showEmpty?: boolean;
+  showGrid?: boolean;
 }) {
   const layout = useMemo(() => {
     try {
@@ -143,11 +147,28 @@ function HexField({
       const pad = 1;
       const width = maxX - minX + pad * 2;
       const height = maxY - minY + pad * 2;
+      // Контур каждой клетки в тех же единицах, что и viewBox поля.
+      // Вершины совпадают с clip-path у .map-hex.
+      const n = (v: number) => v.toFixed(2);
+      const grid = showGrid
+        ? placed
+            .map((p) => {
+              const cx = p.x - minX + pad;
+              const cy = p.y - minY + pad;
+              const l = n(cx - hexW / 2);
+              const r = n(cx + hexW / 2);
+              const up = n(cy - size / 2);
+              const down = n(cy + size / 2);
+              return `M${n(cx)} ${n(cy - size)}L${r} ${up}L${r} ${down}L${n(cx)} ${n(cy + size)}L${l} ${down}L${l} ${up}Z`;
+            })
+            .join('')
+        : '';
       return {
         hexW,
         hexH,
         width,
         height,
+        grid,
         items: placed.map((p) => ({
           q: p.q,
           r: p.r,
@@ -160,9 +181,9 @@ function HexField({
       };
     } catch (err) {
       console.error(err);
-      return { hexW: 0, hexH: 0, width: 1, height: 1, items: [] };
+      return { hexW: 0, hexH: 0, width: 1, height: 1, grid: '', items: [] };
     }
-  }, [cells, radius]);
+  }, [cells, radius, showGrid]);
 
   if (!layout.items.length) return null;
 
@@ -172,6 +193,16 @@ function HexField({
       style={{ aspectRatio: `${layout.width} / ${layout.height}` }}
       aria-hidden={className?.includes('preview') ? true : undefined}
     >
+      {layout.grid ? (
+        <svg
+          className="map-hex-grid"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d={layout.grid} />
+        </svg>
+      ) : null}
       {layout.items.map((item) => {
         if (!item.color && !showEmpty) return null;
         return (
@@ -259,6 +290,7 @@ function DayCanvas({
         radius={DAY_HEX_RADIUS}
         className="map-hex-field--board"
         showEmpty={false}
+        showGrid
       />
 
       <div className="map-legend">
