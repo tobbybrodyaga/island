@@ -2554,20 +2554,20 @@ html.glass-mode .app-root {
   }
 }
 
-/* ---------- Раскрытая стеклянная панель: один оттенок ----------
-   Общее для матовой (artic) и прозрачной (clear) тем: рейка, шапка и список
-   лежат на одном слое. Отдельных тёмных плашек нет, элементы только
-   высветляют слой белым (--glass-raise, --glass-raise-strong), без
+/* ---------- Раскрытая панель: один оттенок ----------
+   Общее для всех тем (чёрная, матовая artic, прозрачная clear): рейка, шапка
+   и список лежат на одном слое. Отдельных плашек нет, элементы только
+   высветляют слой белым (--panel-raise, --panel-raise-strong), без
    градиентов и цветных заливок.
    Разница одна: у clear нет блюра, поэтому её панель дополнительно затемнена
    ровным слоем --clear-smoke поверх тинта подложки, а текст держит тень. */
 
 :root {
   --clear-smoke: rgba(10, 10, 12, 0.46);
-  --glass-raise: rgba(255, 255, 255, 0.08);
-  --glass-raise-strong: rgba(255, 255, 255, 0.15);
-  --glass-line: rgba(255, 255, 255, 0.1);
-  --glass-accent: rgba(130, 185, 255, 0.6);
+  --panel-raise: rgba(255, 255, 255, 0.08);
+  --panel-raise-strong: rgba(255, 255, 255, 0.15);
+  --panel-line: rgba(255, 255, 255, 0.1);
+  --panel-accent: rgba(130, 185, 255, 0.6);
 }
 
 /* Затемнение проявляется и уходит плавно вместе с раскрытием */
@@ -2583,18 +2583,18 @@ html.glass-mode .app-root {
 }
 
 /* Рейка — тот же слой, отделена одной линией */
-.island--glass.island--expanded .panel-rail {
+.island--expanded .panel-rail {
   background: transparent !important;
-  border-right-color: var(--glass-line);
+  border-right-color: var(--panel-line);
 }
 
-.island--glass.island--expanded .rail-lens {
-  background: var(--glass-raise-strong);
-  box-shadow: inset 0 0 0 1px var(--glass-line);
+.island--expanded .rail-lens {
+  background: var(--panel-raise-strong);
+  box-shadow: inset 0 0 0 1px var(--panel-line);
 }
 
 /* Фраза в шапке вторична: чуть тише заголовков задач */
-.island--glass.island--expanded .motivation {
+.island--expanded .motivation {
   color: rgba(255, 255, 255, 0.76) !important;
   -webkit-text-fill-color: rgba(255, 255, 255, 0.76) !important;
 }
@@ -2605,75 +2605,80 @@ html.glass-mode .app-root {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* Список задач: строки без собственного фона, как в чёрной теме */
-.island--glass.island--expanded .task-scroll {
+/* Список задач: строки без собственного фона */
+.island--expanded .task-scroll {
   background: transparent;
   gap: 2px;
   padding: 0 2px 16px 0;
 }
 
-.island--glass.island--expanded .task-item {
+.island--expanded .task-item {
   background: transparent;
   box-shadow: none;
   border-color: transparent;
 }
 
-.island--glass.island--expanded .task-item:not(.task-item--active):hover {
+.island--expanded .task-item:not(.task-item--active):hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
 /* Активная задача: тот же слой на ступень светлее и тонкий акцентный контур */
-.island--glass.island--expanded .task-item--active {
-  background: var(--glass-raise);
-  border-color: var(--glass-accent);
+.island--expanded .task-item--active {
+  background: var(--panel-raise);
+  border-color: var(--panel-accent);
   box-shadow: none;
 }
 
-.island--glass.island--expanded .task-check {
+.island--expanded .task-check {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.island--glass.island--expanded .task-check--on {
+.island--expanded .task-check--on {
   border-color: var(--ok);
 }
 
-.island--glass.island--expanded .subtask-row {
+.island--expanded .subtask-row {
   color: rgba(255, 255, 255, 0.86);
 }
 
-.island--glass.island--expanded .subtasks {
-  border-left-color: var(--glass-line);
+.island--expanded .subtasks {
+  border-left-color: var(--panel-line);
 }
 
 /* Все кнопки и чипы — одна плоская поверхность, без блика и чёрных заливок */
-.island--glass.island--expanded .tiny-btn,
-.island--glass.island--expanded .task-cat,
-.island--glass.island--expanded .task-weight,
-.island--glass.island--expanded .settings-row button,
-.island--glass.island--expanded .pomodoro-actions button:not(.primary) {
-  background: var(--glass-raise);
-  box-shadow: inset 0 0 0 1px var(--glass-line);
+.island--expanded .tiny-btn,
+.island--expanded .task-cat,
+.island--expanded .task-weight,
+.island--expanded .settings-row button,
+.island--expanded .pomodoro-actions button:not(.primary) {
+  background: var(--panel-raise);
+  box-shadow: inset 0 0 0 1px var(--panel-line);
 }
 
-.island--glass.island--expanded .tiny-btn:hover,
-.island--glass.island--expanded .task-cat:hover,
-.island--glass.island--expanded .task-weight:hover,
-.island--glass.island--expanded .settings-row button:hover,
-.island--glass.island--expanded .pomodoro-actions button:not(.primary):hover {
-  background: var(--glass-raise-strong);
+/* Чип категории нейтральный: свой цвет текста от заливки ему больше не нужен */
+.island--expanded .task-cat {
+  color: var(--text);
+}
+
+.island--expanded .tiny-btn:hover,
+.island--expanded .task-cat:hover,
+.island--expanded .task-weight:hover,
+.island--expanded .settings-row button:hover,
+.island--expanded .pomodoro-actions button:not(.primary):hover {
+  background: var(--panel-raise-strong);
 }
 
 /* Строка под заголовком задачи: у всех элементов одна высота */
-.island--glass.island--expanded .task-meta .tiny-btn,
-.island--glass.island--expanded .task-meta .task-cat,
-.island--glass.island--expanded .task-meta .task-weight {
+.island--expanded .task-meta .tiny-btn,
+.island--expanded .task-meta .task-cat,
+.island--expanded .task-meta .task-weight {
   height: 20px;
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
 }
 
-.island--glass.island--expanded .task-meta .task-cat {
+.island--expanded .task-meta .task-cat {
   gap: 5px;
 }
 
@@ -2690,7 +2695,7 @@ html.glass-mode .app-root {
 }
 
 /* Категорию показывает цветная точка, а не заливка всего чипа */
-.island--glass.island--expanded .task-cat::before {
+.island--expanded .task-cat::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -2700,18 +2705,18 @@ html.glass-mode .app-root {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
 }
 
-.island--glass.island--expanded .task-cat--personal::before {
+.island--expanded .task-cat--personal::before {
   background: #ff9f0a;
   box-shadow: none;
 }
 
-.island--glass.island--expanded .task-cat--thesis::before {
+.island--expanded .task-cat--thesis::before {
   background: #30b85c;
   box-shadow: none;
 }
 
 /* Время — показание, а не кнопка: без подложки */
-.island--glass.island--expanded .timer-chip {
+.island--expanded .timer-chip {
   background: transparent;
   padding: 0 2px;
   color: rgba(255, 255, 255, 0.92);
@@ -2719,7 +2724,7 @@ html.glass-mode .app-root {
 }
 
 /* «+» и «×» у задачи тихие, пока курсор не на строке */
-.island--glass.island--expanded .task-side .icon-btn {
+.island--expanded .task-side .icon-btn {
   width: 22px;
   height: 22px;
   border-radius: 7px;
@@ -2727,18 +2732,18 @@ html.glass-mode .app-root {
   transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.island--glass.island--expanded .task-item:hover .task-side .icon-btn,
-.island--glass.island--expanded .task-item--active .task-side .icon-btn {
+.island--expanded .task-item:hover .task-side .icon-btn,
+.island--expanded .task-item--active .task-side .icon-btn {
   opacity: 0.8 !important;
 }
 
-.island--glass.island--expanded .task-side .icon-btn:hover {
+.island--expanded .task-side .icon-btn:hover {
   opacity: 1 !important;
-  background: var(--glass-raise-strong);
+  background: var(--panel-raise-strong);
 }
 
 /* Удаление подзадачи: маленький значок вместо отдельной круглой кнопки */
-.island--glass.island--expanded .subtask-row .tiny-btn {
+.island--expanded .subtask-row .tiny-btn {
   width: 20px;
   height: 20px;
   padding: 0;
@@ -2749,19 +2754,19 @@ html.glass-mode .app-root {
   opacity: 0.45 !important;
 }
 
-.island--glass.island--expanded .subtask-row .tiny-btn:hover {
+.island--expanded .subtask-row .tiny-btn:hover {
   opacity: 1 !important;
-  background: var(--glass-raise-strong);
+  background: var(--panel-raise-strong);
 }
 
 /* Низ списка без тёмной полосы: остаётся только ручка */
-.island--glass.island--expanded .tasks-edge-hit {
+.island--expanded .tasks-edge-hit {
   background: none;
 }
 
 /* Подтверждение удаления скриншотов остаётся красным */
-.island--glass.island--expanded .tiny-btn.shots-delete-confirm,
-.island--glass.island--expanded .tiny-btn.shots-delete-confirm:hover {
+.island--expanded .tiny-btn.shots-delete-confirm,
+.island--expanded .tiny-btn.shots-delete-confirm:hover {
   background: var(--danger);
   box-shadow: none;
 }
