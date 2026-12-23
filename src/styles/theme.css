@@ -1385,6 +1385,82 @@ html.glass-mode .app-root {
   color: var(--danger);
 }
 
+/* Дата выполнения — показание, как таймер, без подложки */
+.task-done-at {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Выполненные задачи свёрнуты под одной строкой-кнопкой */
+.done-group {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.done-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.done-toggle:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.done-toggle-chevron {
+  width: 10px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: transform 0.18s ease;
+}
+
+.done-group--open .done-toggle-chevron {
+  transform: rotate(90deg);
+}
+
+.done-toggle-count {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+  opacity: 0.78;
+  transition: opacity 0.15s ease;
+}
+
+.done-list:hover {
+  opacity: 1;
+}
+
 .subtasks {
   margin-top: 4px;
   padding-left: 6px;

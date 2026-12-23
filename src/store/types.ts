@@ -41,6 +41,8 @@ export interface Task {
   subtasks: Subtask[];
   category: TaskCategory;
   weight: TaskWeight;
+  /** Когда задачу отметили выполненной; null — не выполнена */
+  doneAt: number | null;
 }
 
 /** Состояние списка задач */
@@ -165,10 +167,12 @@ export function normalizeTask(raw: Partial<Task> & { id: string; title: string }
   const category = CATEGORY_ORDER.includes(raw.category as TaskCategory)
     ? (raw.category as TaskCategory)
     : 'work';
+  const done = Boolean(raw.done);
   return {
     id: raw.id,
     title: raw.title,
-    done: Boolean(raw.done),
+    done,
+    doneAt: done && typeof raw.doneAt === 'number' ? raw.doneAt : null,
     elapsedMs: typeof raw.elapsedMs === 'number' ? raw.elapsedMs : 0,
     runningSince:
       typeof raw.runningSince === 'number' ? raw.runningSince : null,
@@ -176,6 +180,40 @@ export function normalizeTask(raw: Partial<Task> & { id: string; title: string }
     category,
     weight,
   };
+}
+
+const MONTHS_SHORT = [
+  'янв',
+  'фев',
+  'мар',
+  'апр',
+  'мая',
+  'июн',
+  'июл',
+  'авг',
+  'сен',
+  'окт',
+  'ноя',
+  'дек',
+];
+
+/** Дата выполнения: «сегодня 14:05», «вчера 09:30», «12 ноя», «3 мар 2025» */
+export function formatDoneAt(at: number, now = Date.now()): string {
+  const date = new Date(at);
+  const time = `${String(date.getHours()).padStart(2, '0')}:${String(
+    date.getMinutes(),
+  ).padStart(2, '0')}`;
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(at);
+  day.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((today.getTime() - day.getTime()) / 86400000);
+  if (diffDays === 0) return `сегодня ${time}`;
+  if (diffDays === 1) return `вчера ${time}`;
+  const label = `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
+  return date.getFullYear() === today.getFullYear()
+    ? label
+    : `${label} ${date.getFullYear()}`;
 }
 
 /** Форматирует миллисекунды как mm:ss или h:mm:ss */

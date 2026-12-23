@@ -175,6 +175,21 @@ export function useIslandStore(): UseIslandStoreResult {
                 strokes: Array.isArray(value?.strokes) ? value.strokes : [],
               };
             }
+            // Старые сохранения без doneAt: берём время последнего мазка задачи
+            const strokeAtByTask = new Map<string, number>();
+            for (const day of Object.values(activityByDay)) {
+              for (const stroke of day.strokes) {
+                const prevAt = strokeAtByTask.get(stroke.taskId) ?? 0;
+                if (typeof stroke.at === 'number' && stroke.at > prevAt) {
+                  strokeAtByTask.set(stroke.taskId, stroke.at);
+                }
+              }
+            }
+            for (const task of tasks) {
+              if (task.done && task.doneAt == null) {
+                task.doneAt = strokeAtByTask.get(task.id) ?? null;
+              }
+            }
             setTasksState({
               ...defaultTasksState,
               ...loaded,
@@ -354,6 +369,7 @@ export function useIslandStore(): UseIslandStoreResult {
       id: createId(),
       title: trimmed,
       done: false,
+      doneAt: null,
       elapsedMs: 0,
       runningSince: null,
       subtasks: [],
@@ -462,6 +478,7 @@ export function useIslandStore(): UseIslandStoreResult {
             : {
                 ...task,
                 done: markingDone,
+                doneAt: markingDone ? Date.now() : null,
                 runningSince: markingDone ? null : task.runningSince,
                 elapsedMs,
                 subtasks,
@@ -531,7 +548,12 @@ export function useIslandStore(): UseIslandStoreResult {
       ...prev,
       tasks: prev.tasks.map((task) =>
         task.id === taskId
-          ? { ...task, done: false, subtasks: [...task.subtasks, subtask] }
+          ? {
+              ...task,
+              done: false,
+              doneAt: null,
+              subtasks: [...task.subtasks, subtask],
+            }
           : task,
       ),
     }));
@@ -566,6 +588,7 @@ export function useIslandStore(): UseIslandStoreResult {
                 ...task,
                 subtasks,
                 done: allDone,
+                doneAt: !allDone ? null : wasDone ? task.doneAt : Date.now(),
                 runningSince: allDone ? null : task.runningSince,
                 elapsedMs,
               },

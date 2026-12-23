@@ -24,6 +24,17 @@ interface TaskListProps {
   onResetTimer: (id: string) => void;
 }
 
+/** Ключ, под которым запоминаем, раскрыт ли блок выполненных */
+const DONE_OPEN_KEY = 'island.tasks.doneOpen';
+
+function readDoneOpen(): boolean {
+  try {
+    return localStorage.getItem(DONE_OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Список задач: плотный блок, добавление по клику снизу */
 export function TaskList({
   ready,
@@ -52,12 +63,51 @@ export function TaskList({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resetTimerRef = useRef<number | null>(null);
 
-  const ordered = [...tasks].sort((a, b) => {
-    if (a.done === b.done) {
-      return 0;
-    }
-    return a.done ? 1 : -1;
-  });
+  const [doneOpen, setDoneOpen] = useState(readDoneOpen);
+
+  const openTasks = tasks.filter((t) => !t.done);
+  // Свежие выполненные сверху; без даты — в самом низу
+  const doneTasks = tasks
+    .filter((t) => t.done)
+    .sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0));
+
+  function toggleDoneOpen() {
+    setDoneOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(DONE_OPEN_KEY, next ? '1' : '0');
+      } catch {
+        /* без хранилища просто не запомним */
+      }
+      return next;
+    });
+  }
+
+  function renderTask(task: Task) {
+    return (
+      <TaskItem
+        key={task.id}
+        task={task}
+        active={task.id === activeTaskId}
+        now={now}
+        onActivate={() => onActivate(task.id)}
+        onToggleDone={() => onToggleDone(task.id)}
+        onRemove={() => onRemove(task.id)}
+        onSetCategory={(category) => onSetCategory(task.id, category)}
+        onSetWeight={(weight) => onSetWeight(task.id, weight)}
+        onAddSubtask={(sub) => onAddSubtask(task.id, sub)}
+        onToggleSubtask={(subId) => onToggleSubtask(task.id, subId)}
+        onRemoveSubtask={(subId) => onRemoveSubtask(task.id, subId)}
+        onUpdateTitle={(value) => onUpdateTitle(task.id, value)}
+        onUpdateSubtaskTitle={(subId, value) =>
+          onUpdateSubtaskTitle(task.id, subId, value)
+        }
+        onStartTimer={() => onStartTimer(task.id)}
+        onPauseTimer={() => onPauseTimer(task.id)}
+        onResetTimer={() => onResetTimer(task.id)}
+      />
+    );
+  }
 
   useEffect(() => {
     if (composerOpen) {
@@ -121,33 +171,33 @@ export function TaskList({
       <div className="task-scroll">
         {!ready && <div className="loading-state">Загрузка…</div>}
         {ready && error && <div className="error-state">{error}</div>}
-        {ready && !error && ordered.length === 0 && (
+        {ready && !error && tasks.length === 0 && (
           <div className="empty-state">Пока тихо. Ткни снизу, чтобы добавить.</div>
         )}
-        {ready &&
-          ordered.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              active={task.id === activeTaskId}
-              now={now}
-              onActivate={() => onActivate(task.id)}
-              onToggleDone={() => onToggleDone(task.id)}
-              onRemove={() => onRemove(task.id)}
-              onSetCategory={(category) => onSetCategory(task.id, category)}
-              onSetWeight={(weight) => onSetWeight(task.id, weight)}
-              onAddSubtask={(sub) => onAddSubtask(task.id, sub)}
-              onToggleSubtask={(subId) => onToggleSubtask(task.id, subId)}
-              onRemoveSubtask={(subId) => onRemoveSubtask(task.id, subId)}
-              onUpdateTitle={(value) => onUpdateTitle(task.id, value)}
-              onUpdateSubtaskTitle={(subId, value) =>
-                onUpdateSubtaskTitle(task.id, subId, value)
-              }
-              onStartTimer={() => onStartTimer(task.id)}
-              onPauseTimer={() => onPauseTimer(task.id)}
-              onResetTimer={() => onResetTimer(task.id)}
-            />
-          ))}
+        {ready && !error && openTasks.length === 0 && doneTasks.length > 0 && (
+          <div className="empty-state">Всё сделано. Ткни снизу, чтобы добавить.</div>
+        )}
+        {ready && openTasks.map(renderTask)}
+        {ready && doneTasks.length > 0 && (
+          <div className={`done-group${doneOpen ? ' done-group--open' : ''}`}>
+            <button
+              type="button"
+              className="done-toggle"
+              aria-expanded={doneOpen}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={toggleDoneOpen}
+            >
+              <span className="done-toggle-chevron" aria-hidden>
+                ›
+              </span>
+              <span className="done-toggle-label">Выполнено</span>
+              <span className="done-toggle-count">{doneTasks.length}</span>
+            </button>
+            {doneOpen && (
+              <div className="done-list">{doneTasks.map(renderTask)}</div>
+            )}
+          </div>
+        )}
       </div>
 
       {composerOpen ? (

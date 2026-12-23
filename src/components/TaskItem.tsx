@@ -9,6 +9,7 @@ import {
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
+  formatDoneAt,
   Task,
   TaskCategory,
   TaskWeight,
@@ -250,6 +251,14 @@ export function TaskItem({
               onPause={onPauseTimer}
               onReset={onResetTimer}
             />
+            {task.done && task.doneAt != null && (
+              <span
+                className="task-done-at"
+                title={new Date(task.doneAt).toLocaleString('ru-RU')}
+              >
+                {formatDoneAt(task.doneAt, now)}
+              </span>
+            )}
           </div>
 
           {task.subtasks.length > 0 && (
