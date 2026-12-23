@@ -1,0 +1,59 @@
+name: Windows release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Island
+        run: |
+          npx --no-install tsc --noEmit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+
+      - name: Package portable Windows app
+        run: npx --no-install electron-builder --win portable --x64 --publish never
+
+      - name: Verify package
+        run: |
+          $required = @(
+            'release/Dynamic-Island-Portable.exe',
+            'release/win-unpacked/resources/app.asar',
+            'release/win-unpacked/resources/backdrop/IslandBackdrop.exe'
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path $file -PathType Leaf)) { throw "Missing package file: $file" }
+          }
+
+      - name: Publish latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "windows-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $notes = "Windows 10/11 x64. Download Dynamic-Island-Portable.exe and run it. Commit: $env:GITHUB_SHA"
+          gh release create $tag release/Dynamic-Island-Portable.exe --target $env:GITHUB_SHA --latest --title "Island for Windows ($env:GITHUB_RUN_NUMBER)" --notes $notes

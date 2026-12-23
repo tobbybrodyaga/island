@@ -2,6 +2,10 @@
 
 Чёрный компактный остров поверх окон: задачи, секундомеры, Pomodoro.
 
+**[⬇ Скачать Island для Windows 10/11 (64-bit)](https://github.com/tobbybrodyaga/island/releases/latest/download/Dynamic-Island-Portable.exe)**
+
+Запусти скачанный `Dynamic-Island-Portable.exe`. Установка, Node.js и распаковка не требуются.
+
 ```mermaid
 flowchart LR
     user(["Вы"])
@@ -45,12 +49,12 @@ flowchart LR
 
 Как всё устроено внутри: [блок-схемы работы острова](docs/ARCHITECTURE.md).
 
-## Требования
+## Требования для разработки
 
 - Windows 10/11
 - Node.js 20+ (LTS)
 
-## Запуск
+## Запуск из исходного кода
 
 ```bash
 cd island
